@@ -1,0 +1,74 @@
+SQL> SHOW CON_NAME;
+
+CON_NAME                                                                        
+------------------------------                                                  
+CDB$ROOT                                                                        
+SQL> 
+SQL> SELECT USER FROM DUAL;
+
+USER                                                                            
+--------------------------------------------------------------------------------
+SYS                                                                             
+
+SQL> 
+SQL> SELECT
+  2      USERNAME,
+  3      ACCOUNT_STATUS,
+  4      DEFAULT_TABLESPACE,
+  5      TEMPORARY_TABLESPACE
+  6  FROM DBA_USERS
+  7  WHERE USERNAME = 'JOSIAS_ADMIN';
+
+no rows selected
+
+SQL> 
+SQL> SELECT
+  2      TABLESPACE_NAME,
+  3      CONTENTS,
+  4      STATUS
+  5  FROM DBA_TABLESPACES
+  6  WHERE TABLESPACE_NAME LIKE 'IDUKA_%';
+
+no rows selected
+
+SQL> SPOOL OFF;
+SQL> SELECT
+  2      TABLESPACE_NAME,
+  3      ROUND(BYTES / 1024 / 1024, 2) AS SIZE_MB,
+  4      AUTOEXTENSIBLE,
+  5      ROUND(MAXBYTES / 1024 / 1024, 2) AS MAX_SIZE_MB,
+  6      ROUND(INCREMENT_BY * 8192 / 1024 / 1024, 2) AS NEXT_MB
+  7  FROM DBA_DATA_FILES
+  8  WHERE TABLESPACE_NAME IN ('IDUKA_DATA', 'IDUKA_IDX')
+  9  ORDER BY TABLESPACE_NAME;
+
+TABLESPACE_NAME                   SIZE_MB AUT MAX_SIZE_MB    NEXT_MB            
+------------------------------ ---------- --- ----------- ----------            
+IDUKA_DATA                            100 YES        1024         10            
+IDUKA_IDX                              50 YES         500         10            
+
+SQL> SELECT
+  2      TABLESPACE_NAME,
+  3      ROUND(BYTES / 1024 / 1024, 2) AS SIZE_MB,
+  4      AUTOEXTENSIBLE,
+  5      ROUND(MAXBYTES / 1024 / 1024, 2) AS MAX_SIZE_MB
+  6  FROM DBA_TEMP_FILES
+  7  WHERE TABLESPACE_NAME = 'IDUKA_TEMP';
+
+TABLESPACE_NAME                   SIZE_MB AUT MAX_SIZE_MB                       
+------------------------------ ---------- --- -----------                       
+IDUKA_TEMP                             50 YES         500                       
+
+SQL> SELECT
+  2      TABLESPACE_NAME,
+  3      USERNAME,
+  4      MAX_BYTES
+  5  FROM DBA_TS_QUOTAS
+  6  WHERE USERNAME = 'JOSIAS_ADMIN';
+
+TABLESPACE_NAME                USERNAME      MAX_BYTES                          
+------------------------------ ------------ ----------                          
+IDUKA_IDX                      JOSIAS_ADMIN         -1                          
+IDUKA_DATA                     JOSIAS_ADMIN         -1                          
+
+SQL> SPOOL OFF;
