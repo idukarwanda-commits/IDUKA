@@ -1,0 +1,205 @@
+
+TKPROF: Release 23.0.0.0.0 - Development on Wed Dec 9 15:48:27 2026
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: C:\APP\JK\PRODUCT\26AI\diag\rdbms\free\free\trace\free_ora_10236_IDUKA_TX2.trc
+Trace file version:
+   Version 23.26.3.0.0
+   Build label:    RDBMS_23.26.3.0.0DBRU_WINDOWS.X64_260704
+Sort options: exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+The following statement encountered a error during parse:
+
+SELECT
+    C.CUSTOMER_ID,
+    COUNT(DISTINCT I.INVOICE_NO) AS TOTAL_INVOICES,
+    SUM(L.QUANTITY * L.UNIT_PRICE) AS TOTAL_SPENDING,
+    DENSE_RANK() OVER (
+        ORDER BY SUM(L.QUANTITY * L.UNIT_PRICE) DESC
+    ) AS CUSTOMER_RANK
+FROM CUSTOMER C
+JOIN INVOICE I
+    ON C.CUSTOMER_ID = I.CUSTOMER_ID
+JOIN INVOICE_LINE L
+    ON I.INVOICE_NO = L.INVOICE_NO
+GROUP BY C.CUSTOMER_ID
+ORDER BY CUSTOMER_RANK
+FETCH FIRST 20 ROWS ONLY
+
+Error encountered: ORA-44201
+********************************************************************************
+
+SQL ID: 69z6su6486mty Plan Hash: 2456595682
+
+SELECT
+    C.CUSTOMER_ID,
+    COUNT(DISTINCT I.INVOICE_NO) AS TOTAL_INVOICES,
+    SUM(L.QUANTITY * L.UNIT_PRICE) AS TOTAL_SPENDING,
+    DENSE_RANK() OVER (
+        ORDER BY SUM(L.QUANTITY * L.UNIT_PRICE) DESC
+    ) AS CUSTOMER_RANK
+FROM CUSTOMER C
+JOIN INVOICE I
+    ON C.CUSTOMER_ID = I.CUSTOMER_ID
+JOIN INVOICE_LINE L
+    ON I.INVOICE_NO = L.INVOICE_NO
+GROUP BY C.CUSTOMER_ID
+ORDER BY CUSTOMER_RANK
+FETCH FIRST 20 ROWS ONLY
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.04       0.12          0          0          1           0
+Execute      2      0.00       0.00          0          0          0           0
+Fetch        2      0.57       1.27       2364       4742          0          40
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        6      0.62       1.39       2364       4742          1          40
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 136  
+Number of plan statistics captured: 2
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+        20         20         20  VIEW  (cr=2371 pr=1182 pw=0 time=636746 us starts=1 direct read=0 direct write=0 cost=1794 size=1420 card=20)
+        20         20         20   WINDOW SORT PUSHED RANK (cr=2371 pr=1182 pw=0 time=636593 us starts=1 direct read=0 direct write=0 cost=1794 size=196740 card=4372)
+      4372       4372       4372    VIEW  (cr=2371 pr=1182 pw=0 time=635230 us starts=1 direct read=0 direct write=0 cost=1793 size=196740 card=4372)
+      4372       4372       4372     WINDOW SORT (cr=2371 pr=1182 pw=0 time=635180 us starts=1 direct read=0 direct write=0 cost=1793 size=118044 card=4372)
+      4372       4372       4372      HASH GROUP BY (cr=2371 pr=1182 pw=0 time=629137 us starts=1 direct read=0 direct write=0 cost=1793 size=118044 card=4372)
+     22190      22190      22190       VIEW  VW_DAG_0 (cr=2371 pr=1182 pw=0 time=619360 us starts=1 direct read=0 direct write=0 cost=1789 size=599130 card=22190)
+     22190      22190      22190        HASH JOIN  (cr=2371 pr=1182 pw=0 time=619142 us starts=1 direct read=0 direct write=0 cost=1789 size=776650 card=22190)
+     22190      22190      22190         TABLE ACCESS FULL INVOICE (cr=106 pr=52 pw=0 time=11552 us starts=1 direct read=0 direct write=0 cost=30 size=310660 card=22190)
+     25900      25900      25900         VIEW  VW_GBC_6 (cr=2265 pr=1130 pw=0 time=574258 us starts=1 direct read=0 direct write=0 cost=1758 size=548604 card=26124)
+     25900      25900      25900          HASH GROUP BY (cr=2265 pr=1130 pw=0 time=574188 us starts=1 direct read=0 direct write=0 cost=1758 size=417984 card=26124)
+    541909     541909     541909           TABLE ACCESS FULL INVOICE_LINE (cr=2265 pr=1130 pw=0 time=62226 us starts=1 direct read=0 direct write=0 cost=624 size=8670544 card=541909)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  db file sequential read                         1        0.00          0.00
+  db file scattered read                         47        0.00          0.04
+  Allocate UGA memory from OS                    86        0.00          0.00
+  Free private memory to OS                       2        0.00          0.00
+  SQL*Net message to client                       2        0.00          0.00
+  SQL*Net message from client                     2        0.01          0.02
+********************************************************************************
+
+SQL ID: bkcx9cfvwar4j Plan Hash: 0
+
+BEGIN DBMS_SESSION.SESSION_TRACE_ENABLE(WAITS => TRUE, BINDS => TRUE); END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      2      0.01       0.00          0          0          0           2
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.01       0.00          0          0          0           2
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 136  
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       2        0.00          0.00
+  SQL*Net message from client                     2        0.00          0.00
+  Allocate CGA memory from OS                     4        0.00          0.00
+********************************************************************************
+
+SQL ID: 2zvndx8566h5h Plan Hash: 0
+
+BEGIN DBMS_SESSION.SESSION_TRACE_DISABLE; END;
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.00       0.00          0          0          0           0
+Execute      2      0.01       0.00          0          0          0           2
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        4      0.01       0.00          0          0          0           2
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 136  
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        4      0.04       0.12          0          0          1           0
+Execute      6      0.02       0.00          0          0          0           4
+Fetch        2      0.57       1.27       2364       4742          0          40
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       12      0.64       1.40       2364       4742          1          44
+
+Misses in library cache during parse: 1
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  SQL*Net message to client                       8        0.00          0.00
+  SQL*Net message from client                     8        0.14          0.36
+  Allocate UGA memory from OS                    86        0.00          0.00
+  db file sequential read                         1        0.00          0.00
+  Allocate CGA memory from OS                     8        0.00          0.00
+  db file scattered read                         47        0.00          0.04
+  Free private memory to OS                       2        0.00          0.00
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       20      0.15       0.35          1         44          0           0
+Execute    172      0.41       0.91          7        306          3           1
+Fetch      209      0.03       0.17         27        553          0         958
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total      401      0.60       1.44         35        903          3         959
+
+Misses in library cache during parse: 19
+Misses in library cache during execute: 21
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  Allocate UGA memory from OS                    24        0.00          0.00
+  db file sequential read                        27        0.00          0.01
+  Allocate CGA memory from OS                    14        0.00          0.00
+  Allocate PGA memory from OS                     5        0.00          0.00
+
+    6  user  SQL statements in session.
+   36  internal SQL statements in session.
+   42  SQL statements in session.
+********************************************************************************
+Trace file: C:\APP\JK\PRODUCT\26AI\diag\rdbms\free\free\trace\free_ora_10236_IDUKA_TX2.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  
+       1  session in tracefile.
+       6  user  SQL statements in trace file.
+      36  internal SQL statements in trace file.
+      42  SQL statements in trace file.
+      38  unique SQL statements in trace file.
+    3497  lines in trace file.
+      78  elapsed seconds in trace file.
+
+

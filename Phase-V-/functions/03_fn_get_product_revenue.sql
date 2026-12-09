@@ -1,0 +1,49 @@
+/*
+Name       : Kwizera Josias
+Student ID : 26135
+Group      : I
+Project    : SMART IDUKA
+Phase      : V - PL/SQL Development
+Object     : FN_GET_PRODUCT_REVENUE
+*/
+
+CREATE OR REPLACE FUNCTION FN_GET_PRODUCT_REVENUE (
+    P_PRODUCT_CODE IN PRODUCT.PRODUCT_CODE%TYPE
+)
+RETURN NUMBER
+IS
+    V_TOTAL_REVENUE NUMBER;
+    V_PRODUCT_COUNT NUMBER;
+BEGIN
+    IF P_PRODUCT_CODE IS NULL OR TRIM(P_PRODUCT_CODE) IS NULL THEN
+        RAISE_APPLICATION_ERROR(-20046, 'Product code cannot be empty.');
+    END IF;
+
+    SELECT COUNT(*)
+    INTO V_PRODUCT_COUNT
+    FROM PRODUCT
+    WHERE PRODUCT_CODE = TRIM(P_PRODUCT_CODE);
+
+    IF V_PRODUCT_COUNT = 0 THEN
+        RAISE_APPLICATION_ERROR(-20047, 'Product does not exist.');
+    END IF;
+
+    SELECT NVL(SUM(QUANTITY * UNIT_PRICE), 0)
+    INTO V_TOTAL_REVENUE
+    FROM INVOICE_LINE
+    WHERE PRODUCT_CODE = TRIM(P_PRODUCT_CODE);
+
+    RETURN V_TOTAL_REVENUE;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE BETWEEN -20099 AND -20001 THEN
+            RAISE;
+        ELSE
+            RAISE_APPLICATION_ERROR(
+                -20048,
+                'Product revenue calculation failed: ' || SQLERRM
+            );
+        END IF;
+END;
+/
